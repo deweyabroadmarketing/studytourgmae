@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>菲律賓遊學風格探索</title>
+    <style>
+        :root {
+            --primary: #2C5F6C;    /* 深青色：沉穩、信任 */
+            --secondary: #D4A373;  /* 暖沙色：旅遊、放鬆 */
+            --bg: #F9F7F2;         /* 米白色：紙質感背景 */
+            --card-back: #FFFFFF;
+            --text-main: #333333;
+            --text-sub: #666666;
+            --font-stack: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-stack);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 手機版面模擬容器 */
+        .app-container {
+            width: 100%;
+            max-width: 430px; /* 模擬大手機寬度 */
+            background: #fff;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 30px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 通用畫面設定 */
+        .screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            animation: fadeIn 0.4s ease-out;
+            background: var(--bg);
+        }
+        .screen.active { display: flex; }
+
+        h1 { font-size: 1.6rem; color: var(--primary); margin-bottom: 1.5rem; text-align: center; letter-spacing: 1px; }
+        h2 { font-size: 1.4rem; color: var(--primary); margin-bottom: 1rem; text-align: center; }
+        p { font-size: 1rem; line-height: 1.6; color: var(--text-sub); text-align: center; margin-bottom: 2rem; }
+
+        /* 按鈕樣式 */
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            padding: 16px 48px;
+            border-radius: 50px;
+            border: none;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(44, 95, 108, 0.3);
+            transition: transform 0.1s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:active { transform: scale(0.96); }
+
+        /* 遊戲區塊 */
+        .game-header {
+            position: absolute; top: 0; left: 0; width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-sub);
+            font-size: 0.9rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 360px;
+            margin-top: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%; height: 100%;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-radius: 12px;
+        }
+
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card.matched { visibility: hidden; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+
+        .card-face {
+            position: absolute;
+            width: 100%; height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            border-radius: 12px;
+        }
+
+        .card-front {
+            background-color: var(--primary);
+            color: rgba(255,255,255,0.2); /* 卡背圖案淡淡的 */
+        }
+        
+        .card-back {
+            background-color: #fff;
+            transform: rotateY(180deg);
+            border: 2px solid var(--primary);
+        }
+
+        /* 彈窗 (Modal) */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 95, 108, 0.85); /* 深色半透明遮罩 */
+            z-index: 99; display: none;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal-content {
+            background: white;
+            width: 85%; max-width: 340px;
+            padding: 30px 20px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .modal-icon { font-size: 3rem; margin-bottom: 15px; display: block; }
+        .modal-text { 
+            font-size: 1.1rem; 
+            color: var(--text-main); 
+            font-weight: 500; 
+            line-height: 1.5;
+        }
+        .modal-hint {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* 結果頁 */
+        .result-container {
+            background: #fff;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: center;
+            width: 100%;
+        }
+        .tag {
+            display: inline-block;
+            background: #F0F0F0;
+            color: #888;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+        .res-desc {
+            text-align: left;
+            margin: 20px 0 30px 0;
+            color: var(--text-sub);
+            font-size: 1rem;
+            padding: 0 10px;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+
+    <div id="screen-intro" class="screen active">
+        <div style="font-size: 4rem; margin-bottom: 20px; opacity: 0.8;">🌏</div>
+        <h1>探索你的遊學基因</h1>
+        <p>每一趟旅程，都反映了內心真正的渴望。<br><br>花 1 分鐘完成配對，<br>找出最適合你的菲律賓遊學方式。</p>
+        <button class="btn" onclick="game.start()">開始體驗</button>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="game-header">
+            <span>Pairs</span>
+            <span id="progress-text">0 / 6</span>
+        </div>
+        <div class="grid" id="game-grid">
+            </div>
+    </div>
+
+    <div id="modal" class="modal-overlay" onclick="game.closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation(); game.closeModal();">
+            <span id="modal-icon" class="modal-icon"></span>
+            <div id="modal-text" class="modal-text"></div>
+            <div class="modal-hint">點擊繼續</div>
+        </div>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <div class="result-container">
+            <span class="tag">分析結果</span>
+            <h2 id="res-title"></h2>
+            <div id="res-desc" class="res-desc"></div>
+            <a href="#" id="res-cta" class="btn" target="_blank">查看詳情</a>
+        </div>
+        <p style="font-size: 0.8rem; margin-top: 20px; color: #ccc;">Interactive Experience</p>
+    </div>
+
+</div>
+
+<script>
+    // --- 核心邏輯與資料 ---
+    
+    // 1. 卡片資料與文案
+    const CARDS_DATA = [
+        { 
+            id: 'life_1', 
+            type: 'life', 
+            icon: '🏖️', 
+            quote: '勇敢踏出去，會發現外面世界真的不一樣!' 
+        },
+        { 
+            id: 'life_2', 
+            type: 'life', 
+            icon: '🍽️', 
+            quote: '交朋友、體驗當地生活，就是我們最大的收穫之一' 
+        },
+        { 
+            id: 'study_1', 
+            type: 'study', 
+            icon: '🗣️', 
+            quote: '學會用英文溝通，讓你去哪都暢行無阻' 
+        },
+        { 
+            id: 'study_2', 
+            type: 'study', 
+            icon: '🏫', 
+            quote: '換個身分或環境，學習更有趣' 
+        },
+        { 
+            id: 'travel_1', 
+            type: 'travel', 
+            icon: '✈️', 
+            quote: '別猶豫了，出發就對了' 
+        },
+        { 
+            id: 'travel_2', 
+            type: 'travel', 
+            icon: '🤝', 
+            quote: '和來自世界各地的人交朋友，是一件很難能可貴的事' 
+        }
+    ];
+
+    // 2. 結果頁資料
+    const RESULTS_DATA = {
+        life: {
+            title: '你比較在意的是：<br>生活品質與節奏感',
+            desc: '你對遊學的期待，不是把行程排滿，而是過得舒服、有餘裕、能慢慢適應。<br><br>英文對你來說，是生活的一部分，而不是壓力。',
+            ctaText: '👉 看看適合生活型的遊學安排',
+            ctaLink: 'https://example.com/life' // 【請替換為真實連結】
+        },
+        study: {
+            title: '你比較在意的是：<br>這趟出國值不值得',
+            desc: '你不排斥學習，但你希望時間真的花在有意義的地方。<br><br>不追求考試成績，但你在意實際進步。',
+            ctaText: '👉 看看學習型遊學怎麼上課',
+            ctaLink: 'https://example.com/study' // 【請替換為真實連結】
+        },
+        travel: {
+            title: '你嚮往的是：<br>一段會被記住的旅程',
+            desc: '你期待走出熟悉的生活圈，在不同文化與環境中，自然用英文、累積體驗。',
+            ctaText: '👉 看看旅行型遊學生活',
+            ctaLink: 'https://example.com/travel' // 【請替換為真實連結】
+        }
+    };
+
+    // --- 遊戲控制器 ---
+    const game = {
+        flippedCards: [],
+        matchedCount: 0,
+        isLocked: false,
+        scores: { life: 0, study: 0, travel: 0 },
+        matchOrder: [], // 用於平手判定：紀錄優先完成的 Persona
+
+        // 追蹤代碼 (可自行替換 GA4 / Pixel)
+        track: function(eventName, params = {}) {
+            console.log(`📡 Event: ${eventName}`, params);
+            // Example:
+            // if(window.gtag) gtag('event', eventName, params);
+            // if(window.fbq) fbq('trackCustom', eventName, params);
+        },
+
+        init: function() {
+            // 預載設定
+        },
+
+        start: function() {
+            this.track('game_view');
+            document.getElementById('screen-intro').classList.remove('active');
+            document.getElementById('screen-game').classList.add('active');
+            
+            this.scores = { life: 0, study: 0, travel: 0 };
+            this.matchOrder = [];
+            this.matchedCount = 0;
+            this.flippedCards = [];
+            
+            this.renderGrid();
+        },
+
+        renderGrid: function() {
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            
+            // 複製成 12 張並洗牌
+            let deck = [...CARDS_DATA, ...CARDS_DATA];
+            deck = deck.sort(() => 0.5 - Math.random());
+
+            deck.forEach((cardData, index) => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-front"></div>
+                        <div class="card-face card-back">${cardData.icon}</div>
+                    </div>
+                `;
+                // 綁定點擊事件
+                el.onclick = () => this.flipCard(el, cardData);
+                grid.appendChild(el);
+            });
+            
+            document.getElementById('progress-text').innerText = '0 / 6';
+        },
+
+        flipCard: function(el, data) {
+            if (this.isLocked) return;
+            if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+
+            el.classList.add('flipped');
+            this.flippedCards.push({ el, data });
+
+            if (this.flippedCards.length === 2) {
+                this.checkMatch();
+            }
+        },
+
+        checkMatch: function() {
+            this.isLocked = true;
+            const [c1, c2] = this.flippedCards;
+
+            if (c1.data.id === c2.data.id) {
+                // 配對成功
+                this.matchedCount++;
+                this.scores[c1.data.type]++;
+                
+                // 紀錄順序 (若該 Persona 第一次得分，或純粹依配對順序紀錄)
+                this.matchOrder.push(c1.data.type);
+
+                document.getElementById('progress-text').innerText = `${this.matchedCount} / 6`;
+
+                // 顯示引導文字 (延遲一點讓卡片翻轉動畫跑完)
+                setTimeout(() => {
+                    this.showModal(c1.data);
+                    
+                    // 卡片消失
+                    c1.el.classList.add('matched');
+                    c2.el.classList.add('matched');
+                    this.flippedCards = [];
+                    // isLocked 會在關閉 Modal 時解除
+                }, 500);
+
+            } else {
+                // 配對失敗
+                setTimeout(() => {
+                    c1.el.classList.remove('flipped');
+                    c2.el.classList.remove('flipped');
+                    this.flippedCards = [];
+                    this.isLocked = false;
+                }, 1000);
+            }
+        },
+
+        showModal: function(data) {
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-icon').innerText = data.icon;
+            document.getElementById('modal-text').innerText = data.quote;
+            modal.style.display = 'flex';
+        },
+
+        closeModal: function() {
+            document.getElementById('modal').style.display = 'none';
+            this.isLocked = false;
+
+            // 檢查是否結束
+            if (this.matchedCount === 6) {
+                this.endGame();
+            }
+        },
+
+        endGame: function() {
+            this.track('game_complete');
+
+            // 計算最高分
+            let maxScore = 0;
+            let winners = [];
+            
+            for (let type in this.scores) {
+                if (this.scores[type] > maxScore) {
+                    maxScore = this.scores[type];
+                    winners = [type];
+                } else if (this.scores[type] === maxScore) {
+                    winners.push(type);
+                }
+            }
+
+            // 平手處理：優先顯示「最先完成配對」的 Persona
+            let finalResult = winners[0];
+            if (winners.length > 1) {
+                // 從 matchOrder (配對歷史) 中尋找最早出現的贏家
+                for (let type of this.matchOrder) {
+                    if (winners.includes(type)) {
+                        finalResult = type;
+                        break;
+                    }
+                }
+            }
+
+            this.showResult(finalResult);
+        },
+
+        showResult: function(persona) {
+            document.getElementById('screen-game').classList.remove('active');
+            document.getElementById('screen-result').classList.add('active');
+
+            const content = RESULTS_DATA[persona];
+            
+            document.getElementById('res-title').innerHTML = content.title;
+            document.getElementById('res-desc').innerHTML = content.desc;
+            
+            const btn = document.getElementById('res-cta');
+            btn.innerText = content.ctaText;
+            btn.href = content.ctaLink;
+
+            // 觸發結果頁追蹤
+            this.track(`persona_${persona}`);
+
+            // 綁定按鈕點擊追蹤
+            btn.onclick = () => {
+                this.track('persona_cta_click', { persona: persona });
+            };
+        }
+    };
+
+</script>
+
+</body>
+</html>
